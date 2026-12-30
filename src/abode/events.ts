@@ -9,21 +9,20 @@ export const DEVICE_UPDATED = 'device_updated';
 export const SOCKET_CONNECTED = 'socket_connected';
 export const SOCKET_DISCONNECTED = 'socket_disconnected';
 
-let pause = false;
+// Devices that sent an update within the last DEBOUNCE_MS. Tracked per device so that
+// an update from one device doesn't suppress updates from the others.
+const DEBOUNCE_MS = 500;
+const recentlyUpdated = new Set<string>();
 const processEvent = (event: unknown) => {
   // log.debug('Processing a WS Event: ', event);
-  if (pause) return;
   if (!Array.isArray(event)) return;
   if (event[0] !== AbodeEventType.DeviceUpdate) return;
 
   const deviceId = event[1];
-  if (!deviceId) return;
+  if (!deviceId || recentlyUpdated.has(deviceId)) return;
 
-  pause = true;
-  setTimeout(() => {
-    DEVICE_UPDATED;
-    pause = false;
-  }, 500);
+  recentlyUpdated.add(deviceId);
+  setTimeout(() => recentlyUpdated.delete(deviceId), DEBOUNCE_MS);
 
   AbodeEvents.emit(DEVICE_UPDATED, deviceId);
 };
@@ -43,10 +42,12 @@ export const openSocket = (): void => {
     },
   });
 
-  let ping = setInterval(() => ws.send(2), 25000);
+  let ping: NodeJS.Timeout | undefined;
 
   ws.on('open', () => {
     SOCKET_OPEN = true;
+    // ws.send() throws while the socket is still connecting, so only ping once it's open.
+    ping = setInterval(() => ws.send(2), 25000);
     AbodeEvents.emit(SOCKET_CONNECTED);
   });
 
