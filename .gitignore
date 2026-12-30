@@ -119,3 +119,6 @@ dist
 .yarn/build-state.yml
 .pnp.*
 dist/
+
+# Local smoke test settings (scripts/smoke-test.sh)
+.smoke-test.env
