@@ -327,12 +327,16 @@ export class AbodeLightsPlatform implements DynamicPlatformPlugin {
       return;
     }
 
-    if (accessory) {
-      this.log.debug(`Updating status for ${accessory.displayName}.`);
-      await this.updateStatus(accessory);
-    } else {
-      this.log.debug(`Found a new device: ${deviceId}.`);
-      await this.addDevice(deviceId);
+    try {
+      if (accessory) {
+        this.log.debug(`Updating status for ${accessory.displayName}.`);
+        await this.updateStatus(accessory);
+      } else {
+        this.log.debug(`Found a new device: ${deviceId}.`);
+        await this.addDevice(deviceId);
+      }
+    } catch (error: any) {
+      this.log.error('Failed to handleDeviceUpdated', error.message);
     }
   }
 
@@ -360,10 +364,14 @@ export class AbodeLightsPlatform implements DynamicPlatformPlugin {
 
   async refreshDevices() {
     this.log.debug('refreshDevices: requesting all devices from Abode.');
-    const devices = await getDevices();
-    this.log.debug(`refreshDevices: Abode returned ${devices.length} devices. Checking for removed devices.`);
-    this.checkForRemovedAccessories(devices);
-    this.log.debug('refreshDevices: finished refreshing devices.');
+    try {
+      const devices = await getDevices();
+      this.log.debug(`refreshDevices: Abode returned ${devices.length} devices. Checking for removed devices.`);
+      await this.checkForRemovedAccessories(devices);
+      this.log.debug('refreshDevices: finished refreshing devices.');
+    } catch (error: any) {
+      this.log.error('Failed to refreshDevices', error.message);
+    }
   }
 
 
