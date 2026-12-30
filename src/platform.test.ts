@@ -5,6 +5,8 @@ jest.mock('uuid', () => ({ v4: () => 'mock-uuid' }));
 // color-convert is ESM only, which Jest can't require on older Node versions.
 jest.mock('color-convert', () => ({ __esModule: true, default: {} }));
 jest.mock('./utils/light.api');
+// homebridge 2.6+ is ESM only. platform.ts only needs it for CharacteristicEventTypes.
+jest.mock('homebridge', () => ({ CharacteristicEventTypes: { GET: 'get', SET: 'set' } }));
 
 describe('AbodeLightsPlatform error handling', () => {
   let platform: AbodeLightsPlatform;
