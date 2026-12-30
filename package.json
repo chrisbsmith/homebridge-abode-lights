@@ -15,7 +15,7 @@
 		"test:bulb": "jest src/devices/bulb/bulb.test.ts"
 	},
 	"engines": {
-		"homebridge": ">=1.8.0 || >=2.0.0",
+		"homebridge": "^2.0.0",
 		"node": "^22.20.0 || ^24 || ^26"
 	},
 	"keywords": [
